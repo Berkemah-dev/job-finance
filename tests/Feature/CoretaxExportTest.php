@@ -54,15 +54,18 @@ class CoretaxExportTest extends TestCase
         $this->post('/quotations/'.$q->id.'/submit', ['lock_version' => 0])->assertSessionHasNoErrors();
         $this->actingAs($this->manager);
         $this->post('/quotations/'.$q->id.'/approve', ['lock_version' => 1])->assertSessionHasNoErrors();
-        $this->actingAs($this->operator);
+        $admin = User::where('email', 'admin@jobfinance.test')->firstOrFail();
+        $this->actingAs($admin);
         $this->post('/quotations/'.$q->id.'/convert', ['lock_version' => 2])->assertSessionHasNoErrors()->assertRedirect();
+        $this->actingAs($this->operator);
         $job = Job::latest('id')->firstOrFail();
         $this->post('/jobs/'.$job->id.'/open', ['lock_version' => 0])->assertSessionHasNoErrors();
-        $this->actingAs($this->finance);
+        $this->actingAs($admin);
         foreach ($job->costs()->get() as $cost) {
             $job->refresh();
             $this->post('/jobs/'.$job->id.'/costs/'.$cost->id.'/finalize', ['job_version' => $job->lock_version, 'lock_version' => $cost->lock_version])->assertSessionHasNoErrors();
         }
+        $this->actingAs($this->finance);
         $this->post('/closing/'.$job->id, ['lock_version' => $job->fresh()->lock_version, 'closing_date' => today()->toDateString(), 'due_date' => today()->addDays(30)->toDateString(), 'funding_account' => 'bank', 'tax' => $tax])->assertSessionHasNoErrors()->assertRedirect();
 
         return $job->fresh()->invoice;
@@ -78,19 +81,21 @@ class CoretaxExportTest extends TestCase
         $this->assertStringContainsString('application/xml', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('faktur-'.$invoice->number.'.xml', $response->headers->get('Content-Disposition'));
         $xml = $response->getContent();
-        $this->assertStringContainsString('<CoretaxImport', $xml);
-        $this->assertStringContainsString('<DocumentType>FakturKeluaran</DocumentType>', $xml);
-        $this->assertStringContainsString(config('accounting.coretax.seller_npwp'), $xml);
-        $this->assertStringContainsString(config('accounting.coretax.seller_name'), $xml);
-        $this->assertStringContainsString('<NPWP>0200000000000000</NPWP>', $xml);
-        $this->assertStringContainsString('<Name>'.$invoice->customer_snapshot['name'].'</Name>', $xml);
-        $this->assertStringContainsString('<NoFaktur>'.$invoice->number.'</NoFaktur>', $xml);
-        $this->assertStringContainsString('<Dpp>9.500.000,00</Dpp>', $xml);
-        $this->assertStringContainsString('<Ppn>1.100.000,00</Ppn>', $xml);
-        $this->assertStringContainsString('<PpnRate>11.58</PpnRate>', $xml);
-        $this->assertStringContainsString('<Currency>IDR</Currency>', $xml);
-        $this->assertStringContainsString('<ExchangeRate>1.00</ExchangeRate>', $xml);
-        $this->assertStringContainsString('<GrandTotal>10.600.000,00</GrandTotal>', $xml);
+        $this->assertStringContainsString('<TaxInvoiceBulk', $xml);
+        $this->assertStringContainsString('<TIN>'.config('accounting.coretax.seller_npwp').'</TIN>', $xml);
+        $this->assertStringContainsString('<RefDesc>'.$invoice->number.'</RefDesc>', $xml);
+        $this->assertStringContainsString('<SellerIDTKU>'.config('accounting.coretax.seller_npwp').'000000</SellerIDTKU>', $xml);
+        $this->assertStringContainsString('<BuyerTin>0200000000000000</BuyerTin>', $xml);
+        $this->assertStringContainsString('<BuyerName>'.$invoice->customer_snapshot['name'].'</BuyerName>', $xml);
+        $this->assertStringNotContainsString('Dokumen', $xml);
+        $this->assertStringNotContainsString('Ongkir laut', $xml);
+        $this->assertStringContainsString('<Name>Jasa Angkutan Barang</Name>', $xml);
+        $this->assertStringContainsString('<BuyerAdress>'.$invoice->customer_snapshot['address'].'</BuyerAdress>', $xml);
+        $this->assertStringContainsString('<GoodService>', $xml);
+        $this->assertStringContainsString('<Opt>B</Opt>', $xml);
+        $this->assertStringContainsString('<Code>060000</Code>', $xml);
+        $this->assertStringContainsString('<Price>4500000</Price>', $xml);
+        $this->assertStringContainsString('<VAT>1100000</VAT>', $xml);
         $this->assertDatabaseHas('activity_logs', ['action' => 'invoice.coretax.exported', 'user_id' => $this->finance->id]);
     }
 
@@ -114,7 +119,7 @@ class CoretaxExportTest extends TestCase
         $preview = $this->get('/invoices/'.$withTax->id.'/coretax/preview');
         $preview->assertOk();
         $this->assertStringContainsString('text/plain', $preview->headers->get('Content-Type'));
-        $this->assertStringContainsString('<CoretaxImport', $preview->getContent());
+        $this->assertStringContainsString('<TaxInvoiceBulk', $preview->getContent());
         $this->assertDatabaseMissing('activity_logs', ['action' => 'invoice.coretax.exported']);
     }
 
@@ -131,5 +136,109 @@ class CoretaxExportTest extends TestCase
         $invoice = $this->closedInvoice('1100000');
         $this->actingAs($this->management);
         $this->get('/invoices/'.$invoice->id.'/coretax')->assertForbidden();
+    }
+
+    public function test_bulk_xml_export_with_selected_invoices(): void
+    {
+        $inv1 = $this->closedInvoice('1100000');
+        $inv2 = $this->closedInvoice('550000');
+
+        $this->actingAs($this->finance);
+        $response = $this->post('/invoices/coretax/bulk-xml', [
+            'invoice_ids' => [$inv1->id, $inv2->id],
+        ]);
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/xml', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('faktur-bulk-', $response->headers->get('Content-Disposition'));
+
+        $xml = $response->getContent();
+        $this->assertStringContainsString('<TaxInvoiceBulk', $xml);
+        $this->assertStringContainsString('<RefDesc>'.$inv1->number.'</RefDesc>', $xml);
+        $this->assertStringContainsString('<RefDesc>'.$inv2->number.'</RefDesc>', $xml);
+        $this->assertStringContainsString('<TIN>'.config('accounting.coretax.seller_npwp').'</TIN>', $xml);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'invoice.coretax.bulk_exported',
+            'user_id' => $this->finance->id,
+        ]);
+    }
+
+    public function test_bulk_excel_export_with_selected_invoices(): void
+    {
+        $inv1 = $this->closedInvoice('1100000');
+        $inv2 = $this->closedInvoice('550000');
+
+        $this->actingAs($this->finance);
+        $response = $this->post('/invoices/coretax/bulk-excel', [
+            'invoice_ids' => [$inv1->id, $inv2->id],
+        ]);
+
+        $response->assertOk();
+        $this->assertStringContainsString('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('coretax-faktur-', $response->headers->get('Content-Disposition'));
+
+        $file = tempnam(sys_get_temp_dir(), 'test_coretax_excel');
+        file_put_contents($file, $response->streamedContent());
+        $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        $spreadsheet = $reader->load($file);
+        unlink($file);
+
+        $fakturSheet = $spreadsheet->getSheetByName('Faktur');
+        $this->assertNotNull($fakturSheet);
+        $this->assertEquals('NPWP Penjual', $fakturSheet->getCell('A1')->getValue());
+        $this->assertEquals('Baris', $fakturSheet->getCell('A3')->getValue());
+        $this->assertEquals('Tanggal Faktur', $fakturSheet->getCell('B3')->getValue());
+        $this->assertEquals('Alamat Pembeli', $fakturSheet->getCell('P3')->getValue());
+        $this->assertEquals('1', $fakturSheet->getCell('A4')->getValue());
+        $this->assertEquals($inv1->number, $fakturSheet->getCell('H4')->getValue());
+        $this->assertEquals($inv1->customer_snapshot['address'], $fakturSheet->getCell('P4')->getValue());
+        $this->assertEquals('2', $fakturSheet->getCell('A5')->getValue());
+        $this->assertEquals($inv2->number, $fakturSheet->getCell('H5')->getValue());
+        $this->assertEquals('END', $fakturSheet->getCell('A6')->getValue());
+
+        $detailSheet = $spreadsheet->getSheetByName('DetailFaktur');
+        $this->assertNotNull($detailSheet);
+        $this->assertEquals('Baris', $detailSheet->getCell('A1')->getValue());
+        $this->assertEquals('Nama Barang / Jasa', $detailSheet->getCell('D1')->getValue());
+        $this->assertEquals('DPP Nilai Lain', $detailSheet->getCell('J1')->getValue());
+        $this->assertEquals('1', $detailSheet->getCell('A2')->getValue());
+        $this->assertEquals('Jasa Angkutan Barang', $detailSheet->getCell('D2')->getValue());
+        $this->assertEquals('2', $detailSheet->getCell('A3')->getValue());
+        $this->assertEquals('Jasa Angkutan Barang', $detailSheet->getCell('D3')->getValue());
+        $this->assertEquals('END', $detailSheet->getCell('A4')->getValue());
+
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'invoice.coretax.excel_exported',
+            'user_id' => $this->finance->id,
+        ]);
+    }
+
+    public function test_bulk_export_requires_invoice_selection(): void
+    {
+        $this->actingAs($this->finance);
+        $response = $this->post('/invoices/coretax/bulk-xml', [
+            'invoice_ids' => [],
+        ]);
+        $response->assertSessionHasErrors('invoice_ids');
+
+        $responseExcel = $this->post('/invoices/coretax/bulk-excel', [
+            'invoice_ids' => [],
+        ]);
+        $responseExcel->assertSessionHasErrors('invoice_ids');
+    }
+
+    public function test_non_finance_roles_cannot_bulk_export_coretax(): void
+    {
+        $inv = $this->closedInvoice('1100000');
+        $this->actingAs($this->management);
+
+        $this->post('/invoices/coretax/bulk-xml', [
+            'invoice_ids' => [$inv->id],
+        ])->assertForbidden();
+
+        $this->post('/invoices/coretax/bulk-excel', [
+            'invoice_ids' => [$inv->id],
+        ])->assertForbidden();
     }
 }
