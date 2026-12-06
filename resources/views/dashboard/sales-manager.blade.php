@@ -14,7 +14,7 @@
     :show-date="true"
 />
 
-@include('dashboard.partials.charts')
+@include('dashboard.partials.charts', ['showDonut' => false])
 
 <div class="stats-grid">
     <article class="stat-card"><span>Menunggu Persetujuan</span><strong class="stat-number">{{ isset($widgets['submittedQuotes']) ? $widgets['submittedQuotes']->count() : 0 }}</strong><p>Draft quote perlu diapprove.</p></article>
@@ -23,7 +23,7 @@
     <article class="stat-card"><span>Kurs Mingguan</span><strong class="stat-number">{{ $weeklyPricing?->currency ?? 'USD' }}</strong><p>{{ $weeklyPricing ? 'Rp ' . \App\Support\Money::format($weeklyPricing->exchange_rate) : 'Belum tersedia' }}</p></article>
 </div>
 
-<section class="panel" style="margin-bottom:20px;margin-top:20px">
+<section class="panel" style="margin-top:20px">
     <div class="panel-heading">
         <div><h2>Draft quote menunggu persetujuan</h2><p>Quotation yang diajukan oleh Sales dan perlu diapprove.</p></div>
         <span class="count-badge">{{ isset($widgets['submittedQuotes']) ? $widgets['submittedQuotes']->count() : 0 }}</span>
@@ -46,16 +46,6 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
-</section>
-
-<section class="panel" style="margin-bottom:20px">
-    <div class="panel-heading"><div><h2>Pipeline quotation</h2><p>Posisi quotation tim sales.</p></div></div>
-    <div class="mini-chart">
-        <div class="bar-item"><div class="bar" style="height:{{ max(7,($widgets['quotes']['draft'] ?? 0)*15) }}%"></div><small>Draft<br>{{ $widgets['quotes']['draft'] ?? 0 }}</small></div>
-        <div class="bar-item"><div class="bar" style="height:{{ max(7,($widgets['quotes']['submitted'] ?? 0)*15) }}%"></div><small>Diajukan<br>{{ $widgets['quotes']['submitted'] ?? 0 }}</small></div>
-        <div class="bar-item"><div class="bar" style="height:{{ max(7,($widgets['quotes']['approved'] ?? 0)*15) }}%"></div><small>Disetujui<br>{{ $widgets['quotes']['approved'] ?? 0 }}</small></div>
-        <div class="bar-item"><div class="bar" style="height:{{ max(7,($widgets['quotes']['converted'] ?? 0)*15) }}%"></div><small>Job<br>{{ $widgets['quotes']['converted'] ?? 0 }}</small></div>
     </div>
 </section>
 @endsection
