@@ -73,8 +73,12 @@ class DashboardWidgetsTest extends TestCase
     {
         $this->actingAs($this->sales)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Pipeline quotation')
+            ->assertSee('Quotation Draft')
             ->assertSee('Quotation saya')
+            ->assertDontSee('Funnel Penawaran Saya')
+            ->assertDontSee('Pengiriman berjalan')
+            ->assertDontSee('Pipeline quotation')
+            ->assertDontSee('Funnel quotation')
             ->assertDontSee('Jurnal bulan ini');
     }
 
