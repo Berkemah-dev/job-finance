@@ -1,4 +1,10 @@
 @if(isset($charts))
+@php
+    $showMain = $showMain ?? true;
+    $showDonut = $showDonut ?? true;
+    $hasSide = $showDonut || (isset($charts['stats']) && count($charts['stats']) > 0);
+    $isSingleColumn = ! $showMain || ! $showDonut;
+@endphp
 <section class="dashboard-hero-charts" aria-label="Grafik Analitik Dashboard">
     <div class="chart-hero-top">
         <div class="chart-hero-title-area">
@@ -23,7 +29,8 @@
         </div>
     </div>
 
-    <div class="chart-hero-grid">
+    <div class="chart-hero-grid{{ $isSingleColumn ? ' chart-hero-grid--single' : '' }}">
+        @if($showMain)
         <!-- Main Line/Bar Visual Chart -->
         <div class="chart-card-main">
             <div class="chart-card-inner">
@@ -32,9 +39,12 @@
                 </div>
             </div>
         </div>
+        @endif
 
+        @if($hasSide)
         <!-- Secondary Donut & KPI Stats -->
         <div class="chart-card-side">
+            @if($showDonut)
             <div class="donut-chart-box">
                 <div class="donut-header">
                     <h4>{{ $charts['donut']['title'] ?? 'Distribusi Data' }}</h4>
@@ -44,6 +54,7 @@
                     <canvas id="dashboardDonutChart" data-chart='@json($charts["donut"])'></canvas>
                 </div>
             </div>
+            @endif
 
             @if(isset($charts['stats']) && count($charts['stats']) > 0)
             <div class="chart-kpi-strip">
@@ -57,6 +68,7 @@
             </div>
             @endif
         </div>
+        @endif
     </div>
 </section>
 @endif

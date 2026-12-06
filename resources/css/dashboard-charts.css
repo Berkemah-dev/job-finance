@@ -143,6 +143,23 @@
     align-items: stretch;
 }
 
+.chart-hero-grid--single {
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+.chart-hero-grid--single .donut-canvas-wrap {
+    height: 180px;
+}
+
+.chart-hero-grid--single .chart-kpi-strip {
+    gap: 12px;
+}
+
+.chart-hero-grid--single .chart-kpi-item {
+    padding: 12px 14px;
+}
+
 .chart-card-main {
     background: #fbfcfd;
     border: 1px solid #edf2f7;

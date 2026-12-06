@@ -14,9 +14,7 @@
     :show-date="true"
 />
 
-@include('dashboard.partials.charts')
-
-@include('dashboard.partials.balance-overview')
+@include('dashboard.partials.charts', ['showDonut' => false])
 
 <div class="stats-grid">
     <article class="stat-card"><span>Profit Job</span><strong class="stat-number"><small>Rp</small> {{ \App\Support\Money::format($profitBalance) }}</strong><p>Total profit dari job closing.</p></article>
@@ -86,7 +84,7 @@
 </section>
 @endif
 
-<section class="panel" style="margin-bottom:20px">
+<section class="panel">
     <div class="panel-heading"><div><h2>Pendapatan & profit</h2><p>Performa enam bulan terakhir.</p></div><span class="status-chip">6 bulan</span></div>
     <div class="mini-chart">
         @php $maxRevenue=max(1,$monthlyPerformance->max(fn($row)=>(float)$row['revenue'])); @endphp
@@ -96,16 +94,6 @@
             <small>{{ $month['label'] }}</small>
         </div>
         @endforeach
-    </div>
-</section>
-
-<section class="panel">
-    <div class="panel-heading"><div><h2>Akses laporan keuangan</h2><p>Gunakan laporan ini untuk analisis keuangan komprehensif.</p></div></div>
-    <div class="form-actions" style="padding:18px 23px;display:flex;gap:12px;flex-wrap:wrap">
-        <a class="button button-primary" href="{{ route('reports.profit-per-job') }}">Profit per Job</a>
-        <a class="button button-secondary" href="{{ route('reports.profit-monthly') }}">Profit Bulanan</a>
-        <a class="button button-secondary" href="{{ route('reports.balance-sheet') }}">Neraca</a>
-        <a class="button button-secondary" href="{{ route('reports.income-statement') }}">Laba Rugi</a>
     </div>
 </section>
 @endsection
