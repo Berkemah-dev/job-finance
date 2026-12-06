@@ -256,23 +256,30 @@ class Job extends Model
         });
     }
 
+    public function getDeliveryOrderDocument(): ?JobDocument
+    {
+        return $this->documents->sortByDesc('id')->first(function (JobDocument $doc) {
+            $code = strtoupper((string) ($doc->documentType?->code ?? ''));
+            $name = strtoupper((string) ($doc->documentType?->name ?? ''));
+
+            return in_array($code, ['IMPSEA-DO', 'IMPAIR-DO'], true)
+                || str_ends_with($code, '-DO')
+                || str_contains($name, 'DELIVERY ORDER');
+        });
+    }
+
+    public function hasDeliveryOrderDocument(): bool
+    {
+        return $this->getDeliveryOrderDocument() !== null;
+    }
+
     public function hasDoChecklist(): bool
     {
         if ($this->do_confirmed_at !== null) {
             return true;
         }
 
-        if ($this->hasSuratJalanDocument()) {
-            return true;
-        }
-
-        return $this->documents->contains(function (JobDocument $doc) {
-            $code = strtoupper((string) ($doc->documentType?->code ?? ''));
-            $name = strtoupper((string) ($doc->documentType?->name ?? ''));
-            $notes = strtoupper((string) ($doc->notes ?? ''));
-
-            return str_contains($code, 'DO') || str_contains($name, 'DO') || str_contains($name, 'DELIVERY ORDER') || str_contains($notes, 'DO');
-        });
+        return $this->hasDeliveryOrderDocument();
     }
 
     /**

@@ -172,13 +172,22 @@ class JobController extends Controller
     public function confirmDo(Request $request, Job $job, JobService $service)
     {
         $request->validate([
-            'surat_jalan_file' => 'nullable|file|max:5120|mimes:pdf,jpg,jpeg,png',
+            'do_file' => 'nullable|file|max:5120|mimes:pdf,jpg,jpeg,png',
+        ], [
+            'do_file.file' => 'File Delivery Order (DO) tidak valid.',
+            'do_file.max' => 'Ukuran file Delivery Order (DO) maksimal 5 MB.',
+            'do_file.mimes' => 'Format file Delivery Order (DO) harus PDF, JPG, JPEG, atau PNG.',
         ]);
 
-        $file = $request->file('surat_jalan_file');
-        $service->confirmDo($job, $request->user(), $file);
+        $service->confirmDo($job, $request->user(), $request->file('do_file'));
 
-        return redirect()->to(route('jobs.show', $job).'#tab-delivery')->with('success', 'DO Selesai berhasil dikonfirmasi.');
+        if ($request->input('redirect_to') === 'dashboard') {
+            return redirect()->route('dashboard.customer-service')
+                ->with('success', 'Dokumen Delivery Order (DO) untuk '.$job->number.' berhasil diunggah ke Document Upload dan DO dikonfirmasi selesai.');
+        }
+
+        return redirect()->to(route('jobs.show', $job).'#tab-documents')
+            ->with('success', 'Dokumen Delivery Order (DO) berhasil diunggah dan DO dikonfirmasi selesai.');
     }
 
     public function uploadSuratJalan(Request $request, Job $job, JobService $service)

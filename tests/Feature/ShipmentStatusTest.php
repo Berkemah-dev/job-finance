@@ -216,8 +216,8 @@ class ShipmentStatusTest extends TestCase
 
         // 1. Confirm DO
         $cs = User::where('email', 'customer-service@jobfinance.test')->firstOrFail();
-        $sjFile = \Illuminate\Http\UploadedFile::fake()->create('surat_jalan.pdf', 50, 'application/pdf');
-        $this->actingAs($cs)->post('/jobs/'.$job->id.'/confirm-do', ['surat_jalan_file' => $sjFile])->assertSessionHasNoErrors();
+        $doFile = \Illuminate\Http\UploadedFile::fake()->create('delivery_order.pdf', 50, 'application/pdf');
+        $this->actingAs($cs)->post('/jobs/'.$job->id.'/confirm-do', ['do_file' => $doFile])->assertSessionHasNoErrors();
         $this->assertTrue($job->fresh()->hasDoChecklist());
 
         // 2. Upload SPJM

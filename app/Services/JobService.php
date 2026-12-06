@@ -136,9 +136,9 @@ class JobService
         }, 3);
     }
 
-    public function confirmDo(Job $job, User $actor, ?UploadedFile $suratJalanFile = null): Job
+    public function confirmDo(Job $job, User $actor, ?UploadedFile $doFile = null): Job
     {
-        return DB::transaction(function () use ($job, $actor, $suratJalanFile) {
+        return DB::transaction(function () use ($job, $actor, $doFile) {
             $job = Job::lockForUpdate()->with('documents.documentType')->findOrFail($job->id);
             Gate::forUser($actor)->authorize('jobs.confirm-do');
             if ($job->status !== 'open') {
@@ -148,44 +148,41 @@ class JobService
                 throw ValidationException::withMessages(['do' => 'DO job ini sudah dikonfirmasi selesai sebelumnya.']);
             }
 
-            if ($suratJalanFile) {
+            if ($doFile) {
                 $service = (string) ($job->service_type ?? '');
-                $code = str_contains($service, 'air') ? 'IMPAIR-SJ' : 'IMPSEA-SJ';
-                $docType = DocumentType::where('code', $code)->orWhere('name', 'SURAT JALAN')->first()
-                    ?: DocumentType::where('code', 'GEN-SJ')->first();
+                $isAir = str_contains($service, 'air');
+                $code = $isAir ? 'IMPAIR-DO' : 'IMPSEA-DO';
+                $docType = DocumentType::where('code', $code)->first();
 
                 if (! $docType) {
-                    $docType = DocumentType::firstOrCreate(
-                        ['code' => 'GEN-SJ'],
-                        [
-                            'name' => 'SURAT JALAN',
-                            'category' => 'delivery',
-                            'service_codes' => json_encode(['sea', 'air', 'trucking', 'domestic']),
-                            'description' => 'Berkas Surat Jalan yang ditandatangani supir/penerima',
-                            'is_required' => true,
-                            'is_active' => true,
-                            'sort_order' => 80,
-                        ]
-                    );
+                    $docType = DocumentType::create([
+                        'code' => $code,
+                        'name' => 'DELIVERY ORDER (DO)',
+                        'category' => 'shipment',
+                        'service_codes' => [$isAir ? 'imp_air' : 'imp_sea'],
+                        'is_required' => true,
+                        'is_active' => true,
+                        'sort_order' => 86,
+                    ]);
                 }
 
-                $path = $suratJalanFile->store('job-documents/'.$job->id, 'private');
+                $path = $doFile->store('job-documents/'.$job->id, 'private');
                 $job->documents()->create([
                     'document_type_id' => $docType->id,
-                    'original_name' => $suratJalanFile->getClientOriginalName(),
+                    'original_name' => $doFile->getClientOriginalName(),
                     'file_path' => $path,
-                    'mime_type' => $suratJalanFile->getMimeType(),
-                    'file_size' => $suratJalanFile->getSize(),
-                    'notes' => 'Berkas Surat Jalan diunggah saat konfirmasi DO selesai',
+                    'mime_type' => $doFile->getMimeType(),
+                    'file_size' => $doFile->getSize(),
+                    'notes' => 'Upload DELIVERY ORDER (DO) dari konfirmasi DO',
                     'uploaded_by' => $actor->id,
                 ]);
 
                 $job->load('documents.documentType');
             }
 
-            if (! $job->hasSuratJalanDocument()) {
+            if (! $job->hasDeliveryOrderDocument()) {
                 throw ValidationException::withMessages([
-                    'surat_jalan' => 'Wajib mengunggah (upload) berkas Surat Jalan sebelum mengonfirmasi penyelesaian job.',
+                    'do_file' => 'Wajib mengunggah (upload) dokumen Delivery Order (DO) sebelum mengonfirmasi DO selesai.',
                 ]);
             }
 

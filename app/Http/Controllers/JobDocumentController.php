@@ -89,6 +89,18 @@ class JobDocumentController extends Controller
         $docCode = strtoupper((string) ($docType?->code ?? ''));
         $docName = strtoupper((string) ($docType?->name ?? ''));
 
+        $isDeliveryOrderDoc = in_array($docCode, ['IMPSEA-DO', 'IMPAIR-DO'], true)
+            || str_ends_with($docCode, '-DO')
+            || str_contains($docName, 'DELIVERY ORDER');
+
+        if ($isDeliveryOrderDoc && $job->status === 'open' && $job->do_confirmed_at === null) {
+            $job->do_confirmed_at = now();
+            $job->do_confirmed_by = $request->user()?->id;
+            $job->updated_by = $request->user()?->id;
+            $job->lock_version++;
+            $job->save();
+        }
+
         $service = (string) ($job->service_type ?? '');
         $isExportSea = in_array($service, ['exp_sea', 'sea'], true);
         $isExportAir = in_array($service, ['exp_air', 'air'], true);
