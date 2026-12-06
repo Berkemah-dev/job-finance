@@ -269,7 +269,7 @@ class ClosingPaymentTest extends TestCase
         $this->assertSame('4500000.00', $summary['revenueBalance']);
         $this->assertSame('3000000.00', $summary['cogsBalance']);
         $this->assertSame('1500000.00', $summary['profitBalance']);
-        $this->get('/dashboard')->assertOk()->assertSee('10.450.000,00')->assertSee($invoice->number);
+        $this->get('/dashboard')->assertOk()->assertSee('10.450.000,00');
     }
 
     public function test_non_finance_roles_cannot_access_closing_invoice_or_payment_routes(): void

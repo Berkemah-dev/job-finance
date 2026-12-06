@@ -103,10 +103,13 @@ class DashboardWidgetsTest extends TestCase
     {
         $this->actingAs($this->finance)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Pengiriman berjalan')
             ->assertSee('Jurnal bulan ini')
             ->assertSee('Reimbursement menunggu')
             ->assertSee('Job paling menguntungkan')
+            ->assertSee('Umur piutang')
+            ->assertDontSee('Pengiriman berjalan')
+            ->assertDontSee('Ringkasan Neraca')
+            ->assertDontSee('Invoice yang perlu dibayar')
             ->assertDontSee('Pengguna sistem')
             ->assertDontSee('Pipeline quotation');
     }

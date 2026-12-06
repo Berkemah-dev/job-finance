@@ -109,7 +109,7 @@ class AccountingReportTest extends TestCase
             ->assertSee('HPP Job Unclosed')
             ->assertSee('Laba / Rugi Bersih sesudah Pajak');
         $this->get('/reports/profit-per-job')->assertSee($invoice->job->number)->assertSee('1.500.000,00');
-        $this->get('/dashboard')->assertOk()->assertSee('Enam bulan terakhir');
+        $this->get('/dashboard')->assertOk()->assertSee('Umur piutang');
     }
 
     public function test_adjustment_must_balance_and_reversal_is_immutable_correction(): void
