@@ -20,15 +20,15 @@ class TeamUserSeeder extends Seeder
         }
 
         $users = [
-            ['name' => 'sales1rdx', 'email' => 'sales1rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
-            ['name' => 'sales12rdx', 'email' => 'sales12rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
-            ['name' => 'salesrdx', 'email' => 'salesrdx@jobfinance.org', 'role' => 'sales-manager', 'department' => 'Sales', 'position' => 'Sales Manager'],
-            ['name' => 'csrdx2', 'email' => 'csrdx1@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
-            ['name' => 'csrdx1', 'email' => 'csrdx2@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
-            ['name' => 'ppjk1rdx', 'email' => 'ppjk1rdx@jobfinance.org', 'role' => 'operational', 'department' => 'Operational', 'position' => 'Operational'],
+            ['name' => 'csrdx1', 'email' => 'csrdx1@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
+            ['name' => 'csrdx2', 'email' => 'csrdx2@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
+            ['name' => 'finrdx', 'email' => 'finrdx@jobfinance.org', 'role' => 'finance-manager', 'department' => 'Finance', 'position' => 'Finance Manager'],
             ['name' => 'finrdx1', 'email' => 'finrdx1@jobfinance.org', 'role' => 'finance', 'department' => 'Finance', 'position' => 'Finance'],
             ['name' => 'finrdx2', 'email' => 'finrdx2@jobfinance.org', 'role' => 'finance', 'department' => 'Finance', 'position' => 'Finance'],
-            ['name' => 'finrdx', 'email' => 'finrdx@jobfinance.org', 'role' => 'finance-manager', 'department' => 'Finance', 'position' => 'Finance Manager'],
+            ['name' => 'salesrdx', 'email' => 'salesrdx@jobfinance.org', 'role' => 'sales-manager', 'department' => 'Sales', 'position' => 'Sales Manager'],
+            ['name' => 'sales1rdx', 'email' => 'sales1rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
+            ['name' => 'sales2rdx', 'email' => 'sales2rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
+            ['name' => 'ppjk1rdx', 'email' => 'ppjk1rdx@jobfinance.org', 'role' => 'operational', 'department' => 'Operational', 'position' => 'Operational'],
         ];
 
         foreach ($users as $attributes) {

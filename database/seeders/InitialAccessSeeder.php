@@ -16,13 +16,15 @@ class InitialAccessSeeder extends Seeder
     {
         $users = [
             ['name' => 'Super Admin', 'email' => 'admin@jobfinance.test', 'role' => 'super-admin', 'department' => 'Management', 'position' => 'Super Admin'],
-            ['name' => 'Felix', 'email' => 'felix@jobfinance.test', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
-            ['name' => 'Elton', 'email' => 'elton@jobfinance.test', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
-            ['name' => 'Steven', 'email' => 'steven@jobfinance.test', 'role' => 'sales-manager', 'department' => 'Sales', 'position' => 'Sales Manager'],
-            ['name' => 'Alliyah', 'email' => 'alliyah@jobfinance.test', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
-            ['name' => 'Cika', 'email' => 'cika@jobfinance.test', 'role' => 'operational', 'department' => 'Operational', 'position' => 'Operational'],
-            ['name' => 'Amelsa', 'email' => 'amelsa@jobfinance.test', 'role' => 'finance', 'department' => 'Finance', 'position' => 'Finance'],
-            ['name' => 'Syanne', 'email' => 'syanne@jobfinance.test', 'role' => 'finance-manager', 'department' => 'Finance', 'position' => 'Finance Manager'],
+            ['name' => 'csrdx1', 'email' => 'csrdx1@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
+            ['name' => 'csrdx2', 'email' => 'csrdx2@jobfinance.org', 'role' => 'customer-service', 'department' => 'Customer Service', 'position' => 'Customer Service'],
+            ['name' => 'finrdx', 'email' => 'finrdx@jobfinance.org', 'role' => 'finance-manager', 'department' => 'Finance', 'position' => 'Finance Manager'],
+            ['name' => 'finrdx1', 'email' => 'finrdx1@jobfinance.org', 'role' => 'finance', 'department' => 'Finance', 'position' => 'Finance'],
+            ['name' => 'finrdx2', 'email' => 'finrdx2@jobfinance.org', 'role' => 'finance', 'department' => 'Finance', 'position' => 'Finance'],
+            ['name' => 'salesrdx', 'email' => 'salesrdx@jobfinance.org', 'role' => 'sales-manager', 'department' => 'Sales', 'position' => 'Sales Manager'],
+            ['name' => 'sales1rdx', 'email' => 'sales1rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
+            ['name' => 'sales2rdx', 'email' => 'sales2rdx@jobfinance.org', 'role' => 'sales', 'department' => 'Sales', 'position' => 'Sales'],
+            ['name' => 'ppjk1rdx', 'email' => 'ppjk1rdx@jobfinance.org', 'role' => 'operational', 'department' => 'Operational', 'position' => 'Operational'],
             ['name' => 'Management', 'email' => 'management@jobfinance.test', 'role' => 'management', 'department' => 'Management', 'position' => 'Management'],
         ];
 

@@ -109,8 +109,22 @@ class WorkspaceTest extends TestCase
         $user->update(['password' => 'ChangedPassword!']);
         $hash = $user->password;
         $this->seed(DatabaseSeeder::class);
-        $this->assertDatabaseCount('users', 15);
+        $this->seed(\Database\Seeders\InitialAccessSeeder::class);
+        $this->assertDatabaseCount('users', 17);
         $this->assertDatabaseCount('roles', 8);
         $this->assertSame($hash, $user->fresh()->password);
+        foreach ([
+            'csrdx1' => 'csrdx1@jobfinance.org',
+            'csrdx2' => 'csrdx2@jobfinance.org',
+            'finrdx' => 'finrdx@jobfinance.org',
+            'finrdx1' => 'finrdx1@jobfinance.org',
+            'finrdx2' => 'finrdx2@jobfinance.org',
+            'salesrdx' => 'salesrdx@jobfinance.org',
+            'sales1rdx' => 'sales1rdx@jobfinance.org',
+            'sales2rdx' => 'sales2rdx@jobfinance.org',
+            'ppjk1rdx' => 'ppjk1rdx@jobfinance.org',
+        ] as $name => $email) {
+            $this->assertDatabaseHas('users', ['name' => $name, 'email' => $email, 'is_active' => true]);
+        }
     }
 }
