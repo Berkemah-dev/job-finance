@@ -83,8 +83,11 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($this->operator)->get('/dashboard')
             ->assertOk()
             ->assertSee('Pengiriman berjalan')
-            ->assertSee('ETD mendatang')
+            ->assertSee('ETA tiba')
             ->assertSee('Booked')
+            ->assertDontSee('Beban Job Order')
+            ->assertDontSee('ETD mendatang')
+            ->assertDontSee('Job belum final')
             ->assertDontSee('Pipeline quotation')
             ->assertDontSee('Jurnal bulan ini')
             ->assertDontSee('Piutang jatuh tempo');
